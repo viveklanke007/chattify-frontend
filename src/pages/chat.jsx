@@ -315,19 +315,104 @@ function Page({ isShow }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []); // ---- SENDING MESSAGES: ensure local message with 'sending' status, server updates will change it ----
 
+  // const sendMsg = async () => {
+  //   if (!msg.trim() && !file) return;
+  //   setIsSending(true); // create a temporary message id if backend doesn't return immediately
+
+  //   const tempId = Date.now().toString(); // Add temp ID to the ref for later check in socket listener
+  //   sendingMsgIdsRef.current[tempId] = true;
+
+  //   const newLocalMsg = {
+  //     _id: tempId,
+  //     senderId: user._id,
+  //     receiverId: selUser || selGroup,
+  //     text: msg,
+  //     media: file ? `/uploads/${file.name}` : null,
+  //     mediaType: file ? file.type : null,
+  //     recModel: model,
+  //     createdAt: new Date().toISOString(),
+  //     status: "sending",
+  //   };
+
+  //   setMessages((prev) => [...prev, newLocalMsg]);
+  //   const msgToSend = msg; // Capture current msg value
+  //   setMsg("");
+
+  //   try {
+  //     const formData = new FormData();
+  //     formData.append("senderId", user._id);
+  //     formData.append("receiverId", selUser || selGroup);
+  //     formData.append("text", msgToSend); // Use captured value
+  //     if (file) formData.append("file", file);
+  //     formData.append("recModel", model);
+
+  //     const res = await fetch(
+  //       `${import.meta.env.VITE_API_REACT}msgApi/sendMsg`,
+  //       {
+  //         method: "POST",
+  //         credentials: "include",
+  //         body: formData,
+  //       }
+  //     );
+  //     const data = await res.json(); // IMPORTANT: Remove temp ID immediately after successful server response
+
+  //     delete sendingMsgIdsRef.current[tempId];
+
+  //     if (res.ok) {
+  //       const { savedMsg } = data; // Replace temp message with savedMsg and set status to 'sent'
+  //       setMessages((prev) =>
+  //         prev.map((m) =>
+  //           m._id === tempId ? { ...savedMsg, status: "sent" } : m
+  //         )
+  //       ); // Emit socket message (server will also emit updates to sender, but now the client can distinguish)
+
+  //       const currentSocket = getSocket() || socket.current;
+  //       if (currentSocket) {
+  //         // OPTIONAL: Only emit if you *don't* want the server to broadcast back to the sender
+  //         // If the server *always* broadcasts to all, the fix is in handleNewMessage
+  //         // Let's keep the emit here, but the fix is in the listener.
+  //         if (selGroup) {
+  //           currentSocket.emit("sendGroupMessage", savedMsg);
+  //         } else {
+  //           currentSocket.emit("sendMessage", savedMsg);
+  //         }
+  //       } else {
+  //         console.warn("Socket not initialized when sending message");
+  //       }
+  //     } else {
+  //       console.error("Failed to save message:", data); // mark local temp message as failed
+  //       setMessages((prev) =>
+  //         prev.map((m) => (m._id === tempId ? { ...m, status: "failed" } : m))
+  //       );
+  //     }
+  //   } catch (err) {
+  //     console.error("Send error:", err);
+  //     setMessages((prev) =>
+  //       prev.map((m) => (m._id === tempId ? { ...m, status: "failed" } : m))
+  //     );
+  //   } finally {
+  //     setIsSending(false);
+  //     setFile(null);
+  //     const fileInput = document.querySelector('input[type="file"]');
+  //     if (fileInput) fileInput.value = "";
+  //   }
+  // };
+
   const sendMsg = async () => {
     if (!msg.trim() && !file) return;
-    setIsSending(true); // create a temporary message id if backend doesn't return immediately
 
-    const tempId = Date.now().toString(); // Add temp ID to the ref for later check in socket listener
+    setIsSending(true);
+
+    const tempId = Date.now().toString();
     sendingMsgIdsRef.current[tempId] = true;
 
+    // 🔥 Temporary local preview (NO /uploads/)
     const newLocalMsg = {
       _id: tempId,
       senderId: user._id,
       receiverId: selUser || selGroup,
       text: msg,
-      media: file ? `/uploads/${file.name}` : null,
+      media: file ? URL.createObjectURL(file) : null, // ✔ fixed preview
       mediaType: file ? file.type : null,
       recModel: model,
       createdAt: new Date().toISOString(),
@@ -335,16 +420,19 @@ function Page({ isShow }) {
     };
 
     setMessages((prev) => [...prev, newLocalMsg]);
-    const msgToSend = msg; // Capture current msg value
+
+    const msgToSend = msg;
     setMsg("");
 
     try {
       const formData = new FormData();
       formData.append("senderId", user._id);
       formData.append("receiverId", selUser || selGroup);
-      formData.append("text", msgToSend); // Use captured value
-      if (file) formData.append("file", file);
+      formData.append("text", msgToSend);
       formData.append("recModel", model);
+
+      // 🔥 Correct field name for multer (must match backend upload.single("media"))
+      if (file) formData.append("media", file);
 
       const res = await fetch(
         `${import.meta.env.VITE_API_REACT}msgApi/sendMsg`,
@@ -354,33 +442,32 @@ function Page({ isShow }) {
           body: formData,
         }
       );
-      const data = await res.json(); // IMPORTANT: Remove temp ID immediately after successful server response
 
+      const data = await res.json();
       delete sendingMsgIdsRef.current[tempId];
 
       if (res.ok) {
-        const { savedMsg } = data; // Replace temp message with savedMsg and set status to 'sent'
+        // Backend returns: { message: "Message sent successfully", msg: savedMsg }
+        const savedMsg = data.msg;
+
+        // Replace temp message with Cloudinary message
         setMessages((prev) =>
           prev.map((m) =>
             m._id === tempId ? { ...savedMsg, status: "sent" } : m
           )
-        ); // Emit socket message (server will also emit updates to sender, but now the client can distinguish)
+        );
 
         const currentSocket = getSocket() || socket.current;
+
         if (currentSocket) {
-          // OPTIONAL: Only emit if you *don't* want the server to broadcast back to the sender
-          // If the server *always* broadcasts to all, the fix is in handleNewMessage
-          // Let's keep the emit here, but the fix is in the listener.
           if (selGroup) {
             currentSocket.emit("sendGroupMessage", savedMsg);
           } else {
             currentSocket.emit("sendMessage", savedMsg);
           }
-        } else {
-          console.warn("Socket not initialized when sending message");
         }
       } else {
-        console.error("Failed to save message:", data); // mark local temp message as failed
+        console.error("Failed to send:", data);
         setMessages((prev) =>
           prev.map((m) => (m._id === tempId ? { ...m, status: "failed" } : m))
         );
@@ -393,6 +480,7 @@ function Page({ isShow }) {
     } finally {
       setIsSending(false);
       setFile(null);
+
       const fileInput = document.querySelector('input[type="file"]');
       if (fileInput) fileInput.value = "";
     }
