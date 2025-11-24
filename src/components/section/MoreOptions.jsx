@@ -4,6 +4,7 @@ export default function MoreOptions({ onClearChat, user, shoPro }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     console.log("show is changed", show);
+    console.log("show is changed", user);
   }, [show]);
   return (
     <>
@@ -44,19 +45,13 @@ export default function MoreOptions({ onClearChat, user, shoPro }) {
           {/* Avatar Section */}
           <div className="flex justify-center mb-5">
             <img
-              // Using a generic placeholder URL for robustness in this environment
               src={
-                user?.avatar
-                  ? `${user.avatar}`
-                  : "https://placehold.co/96x96/1f2937/ffffff?text=U"
+                user.avatar !== ""
+                  ? user.avatar
+                  : "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg"
               }
               alt="Avatar"
               className="rounded-full w-24 h-24 object-cover ring-4 ring-indigo-500/50 border-2 border-gray-800 shadow-xl"
-              onError={(e) => {
-                e.target.onerror = null;
-                e.target.src =
-                  "https://placehold.co/96x96/1f2937/ffffff?text=U";
-              }}
             />
           </div>
 

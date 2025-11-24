@@ -124,7 +124,10 @@ function User() {
     <div className="min-h-screen bg-gradient-to-b from-amber-50 to-orange-100 flex items-center justify-center p-6">
       <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-md text-center border border-gray-200 transition-all hover:shadow-xl">
         <img
-          src={`${import.meta.env.VITE_API_BASE}${user.avatar || "/avatar/default.jpg"}`}
+          src={
+            user.avatar ||
+            "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg"
+          }
           alt="User Avatar"
           className="h-28 w-28 rounded-full mx-auto mb-4 border-4 border-blue-200 shadow-sm object-cover"
         />

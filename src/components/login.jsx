@@ -102,7 +102,6 @@ function Login() {
       );
 
       const data = await res.json();
-      console.log("this is login", data);
 
       if (res.ok) {
         setTimeout(() => {

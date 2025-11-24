@@ -63,7 +63,10 @@ function MyProfile({ onClose }) {
         {user ? (
           <div className="flex flex-col items-center gap-6">
             <img
-              src={`${import.meta.env.VITE_API_BASE}${user.avatar || "/avatar/default.jpg"}`}
+              src={
+                user.avatar ||
+                "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg"
+              }
               alt="User Avatar"
               className="w-28 h-28 rounded-full border-4 border-white shadow-md object-cover"
             />

@@ -118,7 +118,7 @@ function Register() {
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Choose a unique username"
                   required
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition"
+                  className="w-full pl-10 pr-4 py-3 border text-gray-700 border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition"
                 />
               </div>
             </div>
@@ -140,7 +140,7 @@ function Register() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
                   required
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition"
+                  className="w-full pl-10 pr-4 py-3 border text-gray-700 border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition"
                 />
               </div>
             </div>
@@ -162,7 +162,7 @@ function Register() {
                   onChange={(e) => setPass(e.target.value)}
                   placeholder="Create a secure password"
                   required
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition"
+                  className="w-full pl-10 pr-4 py-3 border text-gray-700 border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition"
                 />
               </div>
             </div>

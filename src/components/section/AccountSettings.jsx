@@ -26,7 +26,10 @@ function AccountSettings() {
       setUsername(user.username || "");
       setBio(user.bio || "");
       // Set the current avatar as the default preview
-      setPreview(`${import.meta.env.VITE_API_BASE}${user.avatar}`);
+      setPreview(
+        user.avatar ||
+          "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg"
+      );
       setAvatarFile(null); // Clear any potentially pending file upload
     }
   }, [user]); // Dependency on 'user' ensures this syncs when data arrives/changes
@@ -100,7 +103,7 @@ function AccountSettings() {
           <div className="flex flex-col items-center">
             <img
               // Use local 'preview' state, which is initialized from 'user.avatar'
-              src={preview || "/avatar/default.jpg"}
+              src={preview}
               alt="Avatar"
               className="w-24 h-24 rounded-full border object-cover mb-2"
             />

@@ -32,12 +32,15 @@ function user({ Id }) {
         <Link to={`/explore/group/${Id}`}>
           <div className="flex justify-center items-center flex-col gap-1">
             <img
-              src={`${import.meta.env.VITE_API_BASE}${user.avatar || "/avatar/user.png"}`}
+              src={
+                user.avatar ||
+                "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763911074/3d-simple-group-user-icon-isolated-render-group-profile-photo-symbol-ui-avatar-sign-human-management-hr-business-group-or-team-person-or-people-gui-element-realistic-illustration-vector_ppkpa3.jpg"
+              }
               className="h-20 w-20 rounded-full outline-1 outline-white"
             ></img>
 
             <h2
-              className="text-center text-black"
+              className="text-center text-white"
               href={`/explore/group/${Id}`}
             >
               {user.groupname}

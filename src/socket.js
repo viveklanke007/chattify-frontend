@@ -6,7 +6,7 @@ let socket;
 export const initSocket = () => {
   if (!socket) {
     // IMPORTANT: Make sure this URL matches your server's listen port
-    socket = io(`${import.meta.env.VITE_API_BASE}`, {
+    socket = io(`${import.meta.env.VITE_API_SOCKET}`, {
       autoConnect: true, // You can set this to true since you're calling initSocket when ready
       withCredentials: true,
     });

@@ -32,14 +32,17 @@ function user({ Id }) {
         <Link to={`/explore/${Id}`}>
           <div className="flex justify-center items-center flex-col gap-1">
             <img
-              src={`${import.meta.env.VITE_API_BASE}${user.avatar || "/avatar/user.png"}`}
+              src={
+                user.avatar ||
+                "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg"
+              }
               className="h-20 w-20 rounded-full outline-1 outline-white"
             ></img>
 
-            <h2 className="text-center text-black" href={`/${Id}`}>
+            <h2 className="text-center text-white" href={`/${Id}`}>
               {user.username}
             </h2>
-            <h2 className="text-center text-black">{user.email}</h2>
+            <h2 className="text-center text-white">{user.email}</h2>
             <button className="p-2 text-white bg-blue-600 rounded-md">
               View
             </button>

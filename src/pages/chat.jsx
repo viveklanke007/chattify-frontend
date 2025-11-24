@@ -287,9 +287,7 @@ function Page({ isShow }) {
     }));
   };
 
-  useEffect(() => {
-    console.log("rt", unreadCounts);
-  }, [unreadCounts]);
+  useEffect(() => {}, [unreadCounts]);
 
   const handleScroll = () => {
     if (chatBoxRef.current.scrollTop === 0 && hasMore && !loadingMore) {
@@ -315,89 +313,6 @@ function Page({ isShow }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []); // ---- SENDING MESSAGES: ensure local message with 'sending' status, server updates will change it ----
 
-  // const sendMsg = async () => {
-  //   if (!msg.trim() && !file) return;
-  //   setIsSending(true); // create a temporary message id if backend doesn't return immediately
-
-  //   const tempId = Date.now().toString(); // Add temp ID to the ref for later check in socket listener
-  //   sendingMsgIdsRef.current[tempId] = true;
-
-  //   const newLocalMsg = {
-  //     _id: tempId,
-  //     senderId: user._id,
-  //     receiverId: selUser || selGroup,
-  //     text: msg,
-  //     media: file ? `/uploads/${file.name}` : null,
-  //     mediaType: file ? file.type : null,
-  //     recModel: model,
-  //     createdAt: new Date().toISOString(),
-  //     status: "sending",
-  //   };
-
-  //   setMessages((prev) => [...prev, newLocalMsg]);
-  //   const msgToSend = msg; // Capture current msg value
-  //   setMsg("");
-
-  //   try {
-  //     const formData = new FormData();
-  //     formData.append("senderId", user._id);
-  //     formData.append("receiverId", selUser || selGroup);
-  //     formData.append("text", msgToSend); // Use captured value
-  //     if (file) formData.append("file", file);
-  //     formData.append("recModel", model);
-
-  //     const res = await fetch(
-  //       `${import.meta.env.VITE_API_REACT}msgApi/sendMsg`,
-  //       {
-  //         method: "POST",
-  //         credentials: "include",
-  //         body: formData,
-  //       }
-  //     );
-  //     const data = await res.json(); // IMPORTANT: Remove temp ID immediately after successful server response
-
-  //     delete sendingMsgIdsRef.current[tempId];
-
-  //     if (res.ok) {
-  //       const { savedMsg } = data; // Replace temp message with savedMsg and set status to 'sent'
-  //       setMessages((prev) =>
-  //         prev.map((m) =>
-  //           m._id === tempId ? { ...savedMsg, status: "sent" } : m
-  //         )
-  //       ); // Emit socket message (server will also emit updates to sender, but now the client can distinguish)
-
-  //       const currentSocket = getSocket() || socket.current;
-  //       if (currentSocket) {
-  //         // OPTIONAL: Only emit if you *don't* want the server to broadcast back to the sender
-  //         // If the server *always* broadcasts to all, the fix is in handleNewMessage
-  //         // Let's keep the emit here, but the fix is in the listener.
-  //         if (selGroup) {
-  //           currentSocket.emit("sendGroupMessage", savedMsg);
-  //         } else {
-  //           currentSocket.emit("sendMessage", savedMsg);
-  //         }
-  //       } else {
-  //         console.warn("Socket not initialized when sending message");
-  //       }
-  //     } else {
-  //       console.error("Failed to save message:", data); // mark local temp message as failed
-  //       setMessages((prev) =>
-  //         prev.map((m) => (m._id === tempId ? { ...m, status: "failed" } : m))
-  //       );
-  //     }
-  //   } catch (err) {
-  //     console.error("Send error:", err);
-  //     setMessages((prev) =>
-  //       prev.map((m) => (m._id === tempId ? { ...m, status: "failed" } : m))
-  //     );
-  //   } finally {
-  //     setIsSending(false);
-  //     setFile(null);
-  //     const fileInput = document.querySelector('input[type="file"]');
-  //     if (fileInput) fileInput.value = "";
-  //   }
-  // };
-
   const sendMsg = async () => {
     if (!msg.trim() && !file) return;
 
@@ -406,13 +321,13 @@ function Page({ isShow }) {
     const tempId = Date.now().toString();
     sendingMsgIdsRef.current[tempId] = true;
 
-    // 🔥 Temporary local preview (NO /uploads/)
+    // Temporary preview (NO /uploads/)
     const newLocalMsg = {
       _id: tempId,
       senderId: user._id,
       receiverId: selUser || selGroup,
       text: msg,
-      media: file ? URL.createObjectURL(file) : null, // ✔ fixed preview
+      media: file ? URL.createObjectURL(file) : null,
       mediaType: file ? file.type : null,
       recModel: model,
       createdAt: new Date().toISOString(),
@@ -431,7 +346,7 @@ function Page({ isShow }) {
       formData.append("text", msgToSend);
       formData.append("recModel", model);
 
-      // 🔥 Correct field name for multer (must match backend upload.single("media"))
+      // MUST MATCH multer: upload.single("media")
       if (file) formData.append("media", file);
 
       const res = await fetch(
@@ -447,10 +362,9 @@ function Page({ isShow }) {
       delete sendingMsgIdsRef.current[tempId];
 
       if (res.ok) {
-        // Backend returns: { message: "Message sent successfully", msg: savedMsg }
         const savedMsg = data.msg;
 
-        // Replace temp message with Cloudinary message
+        // Replace temp message with real one from server
         setMessages((prev) =>
           prev.map((m) =>
             m._id === tempId ? { ...savedMsg, status: "sent" } : m
@@ -458,16 +372,12 @@ function Page({ isShow }) {
         );
 
         const currentSocket = getSocket() || socket.current;
-
         if (currentSocket) {
-          if (selGroup) {
-            currentSocket.emit("sendGroupMessage", savedMsg);
-          } else {
-            currentSocket.emit("sendMessage", savedMsg);
-          }
+          if (selGroup) currentSocket.emit("sendGroupMessage", savedMsg);
+          else currentSocket.emit("sendMessage", savedMsg);
         }
       } else {
-        console.error("Failed to send:", data);
+        console.error("Failed:", data);
         setMessages((prev) =>
           prev.map((m) => (m._id === tempId ? { ...m, status: "failed" } : m))
         );
@@ -859,16 +769,17 @@ function Page({ isShow }) {
               </button>
               <img
                 src={
-                  selectedUserDetails?.avatar || selectedGroupDetails?.avatar
-                    ? `${import.meta.env.VITE_API_BASE}${
-                        selectedUserDetails?.avatar ||
-                        selectedGroupDetails?.avatar
-                      }`
-                    : `${import.meta.env.VITE_API_BASE}/avatar/user.png`
+                  // If user exists (checked by email or id)
+                  selectedUserDetails?.email || selectedUserDetails?._id
+                    ? selectedUserDetails?.avatar ||
+                      "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg"
+                    : selectedGroupDetails?.avatar ||
+                      "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763911074/3d-simple-group-user-icon-isolated-render-group-profile-photo-symbol-ui-avatar-sign-human-management-hr-business-group-or-team-person-or-people-gui-element-realistic-illustration-vector_ppkpa3.jpg"
                 }
                 alt="Avatar"
                 className="rounded-full h-12 w-12 md:h-16 md:w-16 object-cover border"
               />
+
               <div className="flex flex-col overflow-hidden">
                 <h2 className="text-xl md:text-2xl font-semibold truncate">
                   {selectedUserDetails?.username ||
@@ -1022,7 +933,7 @@ function Page({ isShow }) {
                             {m.mediaType &&
                               m.mediaType.startsWith("image/") && (
                                 <img
-                                  src={`${import.meta.env.VITE_API_BASE}${m.media}`}
+                                  src={m.media}
                                   alt="Media"
                                   className="max-w-full rounded-lg object-contain"
                                 />
@@ -1031,7 +942,7 @@ function Page({ isShow }) {
                               m.mediaType.startsWith("video/") && (
                                 <video
                                   controls
-                                  src={`${import.meta.env.VITE_API_BASE}${m.media}`}
+                                  src={m.media}
                                   className="max-w-full rounded-lg"
                                   onError={() =>
                                     console.log("Video failed to load")
@@ -1042,7 +953,7 @@ function Page({ isShow }) {
                               m.mediaType.startsWith("audio/") && (
                                 <audio
                                   controls
-                                  src={`${import.meta.env.VITE_API_BASE}${m.media}`}
+                                  src={m.media}
                                   className="max-w-full rounded-lg object-contain"
                                   onError={() =>
                                     console.log("Audio failed to load")
@@ -1051,7 +962,7 @@ function Page({ isShow }) {
                               )}
                             {m.mediaType === "application/pdf" && (
                               <a
-                                href={`${import.meta.env.VITE_API_BASE}${m.media}`}
+                                href={m.media}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-white underline p-2 block bg-neutral-600 rounded"
@@ -1061,7 +972,7 @@ function Page({ isShow }) {
                             )}
                             {m.mediaType === "text/plain" && (
                               <a
-                                href={`${import.meta.env.VITE_API_BASE}${m.media}`}
+                                href={m.media}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-white underline p-2 block bg-neutral-600 rounded"
@@ -1139,10 +1050,7 @@ function Page({ isShow }) {
             )}
 
             {file && (
-              <div className="absolute bottom-32 left-0 w-full bg-neutral-600 px-4 py-2 flex items-center justify-between text-sm z-20 md:bottom-16">
-                {" "}
-                // Updated: Positioned higher on mobile to avoid overlap with
-                input
+              <div className="absolute h-14 mb-4 w-full bg-neutral-600 px-4 py-2 flex items-center justify-between text-sm z-20 md:bottom-16">
                 <p>
                   File attached:{" "}
                   <span className="font-mono truncate">{file.name}</span>
@@ -1215,13 +1123,16 @@ function Page({ isShow }) {
             </h2>
             <div className="flex justify-center mb-5">
               <img
-                src={`${import.meta.env.VITE_API_BASE}${selectedGroupDetails?.avatar || "https://placehold.co/96x96/1f2937/ffffff?text=G"}`}
+                src={
+                  selectedGroupDetails?.avatar ||
+                  "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763911074/3d-simple-group-user-icon-isolated-render-group-profile-photo-symbol-ui-avatar-sign-human-management-hr-business-group-or-team-person-or-people-gui-element-realistic-illustration-vector_ppkpa3.jpg"
+                }
                 alt="Group Avatar"
                 className="rounded-full w-24 h-24 object-cover ring-4 ring-teal-500/50 border-2 border-gray-800 shadow-xl transition transform hover:scale-105 hover:shadow-teal-500/30 duration-300"
                 onError={(e) => {
                   e.target.onerror = null;
                   e.target.src =
-                    "https://placehold.co/96x96/1f2937/ffffff?text=G";
+                    "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763911074/3d-simple-group-user-icon-isolated-render-group-profile-photo-symbol-ui-avatar-sign-human-management-hr-business-group-or-team-person-or-people-gui-element-realistic-illustration-vector_ppkpa3.jpg";
                 }}
               />
             </div>
@@ -1286,15 +1197,15 @@ function Page({ isShow }) {
               <img
                 src={
                   selectedUserDetails?.avatar
-                    ? `${import.meta.env.VITE_API_BASE}${selectedUserDetails.avatar}`
-                    : "https://placehold.co/96x96/1f2937/ffffff?text=U"
+                    ? selectedUserDetails.avatar
+                    : "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg"
                 }
                 alt="Avatar"
                 className="rounded-full w-24 h-24 object-cover ring-4 ring-indigo-500/50 border-2 border-gray-800 shadow-xl"
                 onError={(e) => {
                   e.target.onerror = null;
                   e.target.src =
-                    "https://placehold.co/96x96/1f2937/ffffff?text=U";
+                    "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg";
                 }}
               />
             </div>

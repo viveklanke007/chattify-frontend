@@ -13,9 +13,9 @@ const Navbar = ({ onProfileBtn, onSettingsBtn }) => {
 
   const user = currentUserData?.user;
 
-  const avatarSrc = user?.avatar
-    ? `${import.meta.env.VITE_API_BASE}${user.avatar}`
-    : `${import.meta.env.VITE_API_BASE}avatar/default.jpg`;
+  const avatarSrc =
+    user?.avatar ||
+    "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg";
 
   const NavItem = ({ to, icon: Icon, label }) => {
     const isActive = location.pathname.startsWith(to);

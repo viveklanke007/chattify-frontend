@@ -78,7 +78,6 @@ function ChatPage({
   const currentUserId = currentUser?._id;
 
   const totalNotifications = friendRequests.length + grpRequests.length;
-  console.log(import.meta.env.VITE_API_REACT);
 
   const fetchFriends = useCallback(async () => {
     try {
@@ -211,14 +210,18 @@ function ChatPage({
       type: "friend",
       id: f._id,
       name: f.username,
-      avatar: f.avatar || "/avatar/user.png",
+      avatar:
+        f.avatar ||
+        "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg",
     })),
     ...groups.map((g) => ({
       ...g,
       type: "group",
       id: g._id,
       name: g.groupname,
-      avatar: g.avatar || "/avatar/1761565790468-img.png",
+      avatar:
+        g.avatar ||
+        "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763911074/3d-simple-group-user-icon-isolated-render-group-profile-photo-symbol-ui-avatar-sign-human-management-hr-business-group-or-team-person-or-people-gui-element-realistic-illustration-vector_ppkpa3.jpg",
     })),
   ];
 
@@ -496,7 +499,7 @@ function ChatPage({
               {/* 🔹 Avatar Section */}
               <div className="relative flex-shrink-0">
                 <img
-                  src={`${URL}${chat.avatar}`}
+                  src={chat.avatar}
                   alt={`${chat.name} avatar`}
                   // ✨ REFACTOR: Reduced avatar size to `w-10 h-10` (40px)
                   // for a slightly denser, cleaner list.
@@ -570,7 +573,10 @@ function ChatPage({
         <footer className="px-4 py-3 border-t border-gray-800 bg-neutral-950/70 backdrop-blur-sm">
           <div className="flex items-center gap-3">
             <img
-              src={`${URL}${currentUser.avatar || "/avatar/user.png"}`}
+              src={
+                currentUser.avatar ||
+                "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg"
+              }
               alt={`${currentUser.username} avatar`}
               className="w-8 h-8 rounded-full object-cover border border-blue-500"
             />

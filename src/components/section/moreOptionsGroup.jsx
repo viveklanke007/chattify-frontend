@@ -90,13 +90,16 @@ export default function MoreOptionsGroup({
           {/* Avatar Section */}
           <div className="flex justify-center mb-5">
             <img
-              src={`${import.meta.env.VITE_API_BASE}${group?.avatar || "https://placehold.co/96x96/1f2937/ffffff?text=G"}`}
+              src={
+                group.avatar ||
+                "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763911074/3d-simple-group-user-icon-isolated-render-group-profile-photo-symbol-ui-avatar-sign-human-management-hr-business-group-or-team-person-or-people-gui-element-realistic-illustration-vector_ppkpa3.jpg"
+              }
               alt="Group Avatar"
               className="rounded-full w-24 h-24 object-cover ring-4 ring-teal-500/50 border-2 border-gray-800 shadow-xl transition transform hover:scale-105 hover:shadow-teal-500/30 duration-300"
               onError={(e) => {
                 e.target.onerror = null;
                 e.target.src =
-                  "https://placehold.co/96x96/1f2937/ffffff?text=G";
+                  "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763911074/3d-simple-group-user-icon-isolated-render-group-profile-photo-symbol-ui-avatar-sign-human-management-hr-business-group-or-team-person-or-people-gui-element-realistic-illustration-vector_ppkpa3.jpg";
               }}
             />
           </div>

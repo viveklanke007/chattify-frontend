@@ -130,7 +130,10 @@ function Group() {
     <div className="min-h-screen bg-gradient-to-b from-amber-50 to-orange-100 flex items-center justify-center p-6">
       <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-md text-center border border-gray-200 transition-all hover:shadow-xl">
         <img
-          src={`${import.meta.env.VITE_API_BASE}${group.avatar || "/avatar/default.jpg"}`}
+          src={
+            group.avatar ||
+            "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763911074/3d-simple-group-user-icon-isolated-render-group-profile-photo-symbol-ui-avatar-sign-human-management-hr-business-group-or-team-person-or-people-gui-element-realistic-illustration-vector_ppkpa3.jpg"
+          }
           alt="Group Avatar"
           className="h-28 w-28 rounded-full mx-auto mb-4 border-4 border-blue-200 shadow-sm object-cover"
         />

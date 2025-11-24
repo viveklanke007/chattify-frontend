@@ -40,7 +40,7 @@ function Settings({ onClose }) {
       <div
         className={`
           ${hasSelection ? "hidden" : "w-full"}
-          md:flex md:flex-col md:w-1/3 lg:w-1/4
+          md:flex md:flex-col md:w-2/3 lg:w-2/6
           h-full bg-zinc-800 border-r border-zinc-700 overflow-y-auto
         `}
       >

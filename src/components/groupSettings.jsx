@@ -68,9 +68,8 @@ function GroupSettings({ grp, cancel, curr }) {
   const [bio, setBio] = useState(grp.bio || "");
   const [avatarFile, setAvatarFile] = useState(null);
   const [preview, setPreview] = useState(
-    grp.avatar
-      ? `${import.meta.env.VITE_API_BASE}${grp.avatar}`
-      : "https://placehold.co/112x112/27272a/white?text=GRP"
+    grp.avatar ||
+      "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763911074/3d-simple-group-user-icon-isolated-render-group-profile-photo-symbol-ui-avatar-sign-human-management-hr-business-group-or-team-person-or-people-gui-element-realistic-illustration-vector_ppkpa3.jpg"
   );
   const [loading, setLoading] = useState(false);
 
@@ -207,9 +206,8 @@ function GroupSettings({ grp, cancel, curr }) {
         alert("Profile updated successfully!");
         // Update the preview immediately
         setPreview(
-          data.group.avatar
-            ? `${import.meta.env.VITE_API_BASE}${data.group.avatar}`
-            : "https://placehold.co/112x112/27272a/white?text=GRP"
+          data.group.avatar ||
+            "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763911074/3d-simple-group-user-icon-isolated-render-group-profile-photo-symbol-ui-avatar-sign-human-management-hr-business-group-or-team-person-or-people-gui-element-realistic-illustration-vector_ppkpa3.jpg"
         );
       } else {
         alert("Update failed: " + data.message);
@@ -327,7 +325,7 @@ function GroupSettings({ grp, cancel, curr }) {
             onError={(e) => {
               e.target.onerror = null;
               e.target.src =
-                "https://placehold.co/112x112/27272a/white?text=GRP";
+                "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763911074/3d-simple-group-user-icon-isolated-render-group-profile-photo-symbol-ui-avatar-sign-human-management-hr-business-group-or-team-person-or-people-gui-element-realistic-illustration-vector_ppkpa3.jpg";
             }}
             alt="group avatar"
             className="w-28 h-28 rounded-full object-cover border-4 border-amber-500 transition duration-300"
@@ -456,14 +454,13 @@ function GroupSettings({ grp, cancel, curr }) {
 
                   <img
                     src={
-                      friend.avatar
-                        ? `${import.meta.env.VITE_API_BASE}${friend.avatar}`
-                        : "https://placehold.co/40x40/52525B/white?text=U"
+                      friend.avatar ||
+                      "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg"
                     }
                     onError={(e) => {
                       e.target.onerror = null;
                       e.target.src =
-                        "https://placehold.co/40x40/52525B/white?text=U";
+                        "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg";
                     }}
                     alt="friend avatar"
                     className="w-10 h-10 rounded-full object-cover"
@@ -512,14 +509,13 @@ function GroupSettings({ grp, cancel, curr }) {
                   <div className="flex items-center gap-3">
                     <img
                       src={
-                        m.avatar
-                          ? `${import.meta.env.VITE_API_BASE}${m.avatar}`
-                          : "https://placehold.co/40x40/52525B/white?text=U"
+                        m.avatar ||
+                        "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg"
                       }
                       onError={(e) => {
                         e.target.onerror = null;
                         e.target.src =
-                          "https://placehold.co/40x40/52525B/white?text=U";
+                          "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg";
                       }}
                       alt="member avatar"
                       className="w-10 h-10 rounded-full object-cover"
@@ -569,14 +565,13 @@ function GroupSettings({ grp, cancel, curr }) {
                   >
                     <img
                       src={
-                        m.avatar
-                          ? `${import.meta.env.VITE_API_BASE}${m.avatar}`
-                          : "https://placehold.co/40x40/52525B/white?text=U"
+                        m.avatar ||
+                        "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg"
                       }
                       onError={(e) => {
                         e.target.onerror = null;
                         e.target.src =
-                          "https://placehold.co/40x40/52525B/white?text=U";
+                          "https://res.cloudinary.com/dfdyvc43n/image/upload/v1763910887/user-icon-flat-isolated-on-white-background-user-symbol-vector-illustration_uk2pcu.jpg";
                       }}
                       alt="requesting user avatar"
                       className="w-10 h-10 rounded-full object-cover"
